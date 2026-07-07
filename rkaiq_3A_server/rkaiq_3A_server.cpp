@@ -138,15 +138,9 @@ int rkaiq_get_media_info(struct rkaiq_media_info *media_info)
     return ret;
 }
 
-static int init_engine(struct rkaiq_media_info *media_info)
+static void init_engine(struct rkaiq_media_info *media_info)
 {
     int index;
-
-    if (strstr(media_info->sensor_entity_name, "FakeCamera")){
-        DBG("rpdzkj: devPath: %s, sensor_entity_name: %s, is a fakeCamera, skipped!\n",
-            media_info->mdev_path, media_info->sensor_entity_name);
-        return -1;
-    }
 
     media_info->aiq_ctx = rk_aiq_uapi2_sysctl_init(media_info->sensor_entity_name,
                                                   IQ_PATH, NULL, NULL);
@@ -160,7 +154,6 @@ static int init_engine(struct rkaiq_media_info *media_info)
         ERR("rkaiq engine prepare failed !\n");
         exit(-1);
     }
-    return 0;
 }
 
 static void start_engine(struct rkaiq_media_info *media_info)
@@ -293,11 +286,10 @@ void *engine_thread(void *arg)
         return NULL;
     }
 
+    init_engine(media_info);
+    subscrible_stream_event(media_info, isp_fd, true);
 
     for (;;) {
-        if(init_engine(media_info) == -1)
-            break;
-        subscrible_stream_event(media_info, isp_fd, true);
         DBG("%s: wait stream start event...\n", media_info->mdev_path);
         wait_stream_event(isp_fd, CIFISP_V4L2_EVENT_STREAM_START, -1);
         DBG("%s: wait stream start event success ...\n", media_info->mdev_path);
@@ -308,10 +300,10 @@ void *engine_thread(void *arg)
         DBG("%s: wait stream stop event success ...\n", media_info->mdev_path);
 
         stop_engine(media_info);
-        subscrible_stream_event(media_info, isp_fd, false);
-        deinit_engine(media_info);
     }
 
+    subscrible_stream_event(media_info, isp_fd, false);
+    deinit_engine(media_info);
     close(isp_fd);
 
     return NULL;
