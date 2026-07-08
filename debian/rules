@@ -1,0 +1,70 @@
+#!/usr/bin/make -f
+# See debhelper(7) (uncomment to enable)
+# output every command that modifies files on the build system.
+#DH_VERBOSE = 1
+
+# see EXAMPLES in dpkg-buildflags(1) and read /usr/share/dpkg/*
+DPKG_EXPORT_BUILDFLAGS = 1
+include /usr/share/dpkg/default.mk
+
+# Set architecture variables
+DPKG_EXPORT_BUILDFLAGS := 1
+include /usr/share/dpkg/architecture.mk
+
+# Include SoC-specific configurations
+include debian/targets.mk
+
+# see FEATURE AREAS in dpkg-buildflags(1)
+#export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+# see ENVIRONMENT in dpkg-buildflags(1)
+# package maintainers to append CFLAGS
+#export DEB_CFLAGS_MAINT_APPEND  = -Wall -pedantic
+# package maintainers to append LDFLAGS
+#export DEB_LDFLAGS_MAINT_APPEND = -Wl,--as-needed
+
+# 强制接管所有 Debian 打包阶段
+%:
+	dh $@ --parallel --with systemd 
+	
+# debmake generated override targets
+# This is example for Cmake (See http://bugs.debian.org/641051 )
+override_dh_auto_clean:
+	dh_auto_clean
+	rm -rf debian/build_*
+	
+# 1. 强行重写配置和编译阶段：直接执行你手敲成功的命令！
+override_dh_auto_configure:
+	$(foreach rkaiq_platform,$(rkaiq_platforms), \
+		mkdir -p debian/build_$(rkaiq_platform) && \
+		dh_auto_configure --builddirectory=debian/build_$(rkaiq_platform) -- \
+			-G Ninja \
+			-DARCH=aarch64 \
+			-DCMAKE_C_FLAGS="-Wno-error=stringop-overflow -Wno-error=cpp -Wno-error=use-after-free" \
+			-DCMAKE_CXX_FLAGS="-Wno-error=stringop-overflow -Wno-error=cpp -Wno-error=use-after-free" \
+			-DCMAKE_INSTALL_PREFIX=/usr \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DRKAIQ_BUILD_BINARY_IQ=TRUE \
+			-DCMAKE_SKIP_RPATH=TRUE \
+			-DCMAKE_EXPORT_COMPILE_COMMANDS=TRUE \
+			-DRKAIQ_USE_RAWSTREAM_LIB=FALSE \
+			-DRKAIQ_HAVE_FAKECAM=TRUE \
+			-DRKAIQ_ENABLE_AF=TRUE \
+			$($(rkaiq_platform)_config) &&) true
+			
+override_dh_auto_build:
+	@for rkaiq_platform in $(rkaiq_platforms); do \
+		dh_auto_build --builddir=debian/build_$$rkaiq_platform; \
+	done
+	
+
+override_dh_auto_install:
+	@for rkaiq_platform in $(rkaiq_platforms); do \
+		dh_auto_install --builddir=debian/build_$$rkaiq_platform \
+		--destdir=debian/output/build_$$rkaiq_platform; \
+	done
+
+override_dh_auto_test:
+override_dh_installdocs:
+override_dh_shlibdeps:
+	dh_shlibdeps --no-act

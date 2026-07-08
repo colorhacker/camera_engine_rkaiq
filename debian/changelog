@@ -1,0 +1,51 @@
+camera-engine-rkaiq (6.0x31.0-0) unstable; urgency=medium
+
+  * - Support btnr2, aiYnr, btnr memc, scene_cis
+  * - isp driver should be v3.1.0
+
+
+ -- Wang Haoyang <haoyangw@gmail.com>  Tue, 15 Jul 2025 17:10:30 +0800
+ 
+camera-engine-rkaiq (6.0x30.0-4) unstable; urgency=medium
+
+  * - FEC: release v4.0.3.2
+  * - pdaf: update to v0.1.f
+  * - smartIr: release v2.0.6
+  * - fix bugs:
+  *  - hwi_c: fix frame rate decreased by condition wait
+  *  - core_c: fix msgHdlTh stuck
+  *  - hwi_c: fix green image when switching day to night
+  *  - c_base: use CLOCK_MONOTONIC instead of gettimeofday
+  *  - hwi_c: support more than 4 sensors from isp39
+  *  - sharp: fix sharpness get default strength is no default
+  *  - sysctl: fix bug of API updateIq
+  * - new features:
+  *  - add ai remosaic
+  *  - xcore: add rkaiq_set_log_callback
+  *  - awb: add scene detection function
+  *  - AIBNR: add post proc
+  *  - lsc: support otp
+  * - iqfiles: update isp35 iqfiles
+
+ -- Wang Haoyang <haoyangw@gmail.com>  Tue, 15 Jul 2025 17:10:30 +0800
+ 
+camera-engine-rkaiq (6.8.0-2) unstable; urgency=medium
+
+  * Extend Debian packaging to add support for building RK3568 binary package
+  * Update Debian packaging to match the format of Debian packages from
+    Rockchip SDK
+
+ -- Wang Haoyang <haoyangw@gmail.com>  Tue, 15 Jul 2025 17:10:30 +0800
+
+camera-engine-rkaiq (6.8.0-1) unstable; urgency=medium
+
+  * Merge Rockchip AIQ source code v6.0x8.0 (release date 24 Sep 2024)
+  * Update Debian package version to match Rockchip's source code versioning
+
+ -- Wang Haoyang <haoyangw@gmail.com>  Sun, 06 Jul 2025 11:05:43 +0800
+
+camera-engine-rkaiq-rk3588 (6.0x6.1-1~noble) noble; urgency=medium
+
+  * Initial packaging.
+
+ -- Joshua Riek <jjriek@verizon.net>  Sat, 22 Jun 2024 17:26:39 -0400

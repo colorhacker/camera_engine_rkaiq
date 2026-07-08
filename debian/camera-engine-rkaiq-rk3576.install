@@ -1,0 +1,5 @@
+debian/output/build_rk3576/init.d etc
+debian/output/build_rk3576/usr/bin usr
+debian/output/build_rk3576/usr/include usr
+debian/output/build_rk3576/usr/lib usr
+rkaiq/iqfiles/isp39/*.json etc/iqfiles
