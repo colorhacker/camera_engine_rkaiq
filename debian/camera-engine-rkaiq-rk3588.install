@@ -1,0 +1,5 @@
+debian/output/build_rk3588/init.d etc
+debian/output/build_rk3588/usr/bin usr
+debian/output/build_rk3588/usr/include usr
+debian/output/build_rk3588/usr/lib usr
+rkaiq/iqfiles/isp3x/*.json etc/iqfiles

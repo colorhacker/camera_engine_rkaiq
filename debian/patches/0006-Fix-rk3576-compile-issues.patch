@@ -1,0 +1,29 @@
+diff --git a/rkaiq/hwi_c/aiq_dumpRkRaw.c b/rkaiq/hwi_c/aiq_dumpRkRaw.c
+index a530c9b..c2f686c 100644
+--- a/rkaiq/hwi_c/aiq_dumpRkRaw.c
++++ b/rkaiq/hwi_c/aiq_dumpRkRaw.c
+@@ -1090,7 +1090,12 @@ XCamReturn DumpRkRaw2_dumpIspReg(aiq_DumpRkRaw_t* pDpRkRaw, uint32_t base_addr,
+         return XCAM_RETURN_ERROR_FILE;
+     }
+ 
++//    uint8_t* mmap_base = (uint8_t*)mmap64(NULL, length, PROT_READ, MAP_SHARED, fd, base_addr);
++#if defined(__aarch64__) || defined(__LP64__)
++    uint8_t* mmap_base = (uint8_t*)mmap(NULL, length, PROT_READ, MAP_SHARED, fd, base_addr);
++#else
+     uint8_t* mmap_base = (uint8_t*)mmap64(NULL, length, PROT_READ, MAP_SHARED, fd, base_addr);
++#endif
+     if (mmap_base == (void*)(-1)) {
+         LOGE_CAMHW_SUBM(CAPTURERAW_SUBM, "mmap() failed: %s\n", strerror(errno));
+         return XCAM_RETURN_ERROR_MEM;
+diff --git a/rkaiq/tools/iq_check/script/header_strip.sh b/rkaiq/tools/iq_check/script/header_strip.sh
+index 1e77dd1..5520293 100755
+--- a/rkaiq/tools/iq_check/script/header_strip.sh
++++ b/rkaiq/tools/iq_check/script/header_strip.sh
+@@ -4,4 +4,5 @@ INPUT=$1
+ OUTPUT=$2
+ 
+ # Drop all global headers
+-cat $INPUT |tac |sed '/^#.*"\/usr\//,$d' |sed '/__fsid_t/d' |tac |grep -v "^#" | sed -e 's/_Bool/_Bool\n/' | sed -e 's/\r//g'  > $OUTPUT
++#cat $INPUT |tac |sed '/^#.*"\/usr\//,$d' |sed '/__fsid_t/d' |tac |grep -v "^#" | sed -e 's/_Bool/_Bool\n/' | sed -e 's/\r//g'  > $OUTPUT
++cat $INPUT | sed '/^#.*"\/usr\//,/^#/ { /^#/!d }' | sed '/__fsid_t/d' | grep -v "^#" | sed -e 's/_Bool/_Bool\n/' | sed -e 's/\r//g' > $OUTPUT
+\ No newline at end of file

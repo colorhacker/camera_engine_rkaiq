@@ -1,0 +1,5 @@
+debian/output/build_rk3568/init.d etc
+debian/output/build_rk3568/usr/bin usr
+debian/output/build_rk3568/usr/include usr
+debian/output/build_rk3568/usr/lib usr
+rkaiq/iqfiles/isp21/*.json etc/iqfiles
